@@ -1,0 +1,19 @@
+{
+  "Navbar": {
+    "home": "Home",
+    "teachers": "Teachers & Staff",
+    "gallery": "Gallery",
+    "achievements": "Achievements",
+    "news": "News",
+    "ppdb": "Admissions",
+    "contact": "Contact"
+  },
+  "Hero": {
+    "title1": "Realize a Brilliant",
+    "title2": "Future",
+    "title3": "With Us",
+    "subtitle": "Bina Bangsa High School is committed to shaping outstanding, noble-charactered generations ready to face global challenges with modern facilities and professional educators.",
+    "cta_primary": "Apply Now",
+    "cta_secondary": "Learn More"
+  }
+}

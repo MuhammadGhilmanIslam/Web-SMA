@@ -1,0 +1,409 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ═══════════════════════════════════════════
+// Authentication & Users
+// ═══════════════════════════════════════════
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  password      String
+  name          String?
+  role          Role           @default(ADMIN)
+  news          News[]
+  student       Student?
+  notifications Notification[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+enum Role {
+  ADMIN
+  TEACHER
+  STAFF
+  STUDENT
+  PARENT
+}
+
+// ═══════════════════════════════════════════
+// School Profile
+// ═══════════════════════════════════════════
+model SchoolProfile {
+  id          String   @id @default(cuid())
+  name        String
+  description String   @db.Text
+  vision      String   @db.Text
+  mission     String   @db.Text
+  history     String?  @db.Text
+  address     String
+  phone       String
+  email       String
+  logoUrl     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ═══════════════════════════════════════════
+// News & Articles
+// ═══════════════════════════════════════════
+model News {
+  id        String      @id @default(cuid())
+  title     String
+  slug      String      @unique
+  excerpt   String?     @db.Text
+  content   String      @db.Text
+  imageUrl  String?
+  category  String      @default("Berita")
+  tags      String[]    @default([])
+  published Boolean     @default(false)
+  views     Int         @default(0)
+  authorId  String
+  author    User        @relation(fields: [authorId], references: [id])
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@index([slug])
+  @@index([category])
+  @@index([published])
+}
+
+// ═══════════════════════════════════════════
+// Gallery
+// ═══════════════════════════════════════════
+model Gallery {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  imageUrl    String
+  category    String   @default("Umum")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+}
+
+// ═══════════════════════════════════════════
+// Teachers & Staff
+// ═══════════════════════════════════════════
+model Teacher {
+  id        String      @id @default(cuid())
+  name      String
+  nip       String?     @unique
+  position  String      @default("Guru")
+  subject   String
+  email     String?
+  imageUrl  String?
+  bio       String?     @db.Text
+  type      TeacherType @default(GURU)
+  order     Int         @default(0)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@index([type])
+}
+
+enum TeacherType {
+  GURU
+  STAF
+}
+
+// ═══════════════════════════════════════════
+// Facilities
+// ═══════════════════════════════════════════
+model Facility {
+  id          String   @id @default(cuid())
+  name        String
+  category    String   @default("penunjang") // ruang_kelas, laboratorium, olahraga, ibadah, penunjang
+  description String   @default("") @db.Text
+  capacity    Int?
+  quantity    Int      @default(1)
+  condition   String   @default("baik") // baik, rusak_ringan, rusak_berat
+  photos      String[] // array URL foto
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+  @@index([condition])
+}
+
+// ═══════════════════════════════════════════
+// PPDB Registration
+// ═══════════════════════════════════════════
+model PPDBRegistration {
+  id              String   @id @default(cuid())
+  registrationNo  String   @unique
+  fullName        String
+  nisn            String   @unique
+  birthPlace      String
+  birthDate       DateTime
+  gender          Gender
+  address         String   @db.Text
+  previousSchool  String
+  parentName      String
+  parentPhone     String
+  status          Status   @default(PENDING)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([registrationNo])
+  @@index([status])
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum Status {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// ═══════════════════════════════════════════
+// Contact Messages
+// ═══════════════════════════════════════════
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String
+  message   String   @db.Text
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+// ═══════════════════════════════════════════
+// Subjects (Mata Pelajaran)
+// ═══════════════════════════════════════════
+model Subject {
+  id           String   @id @default(cuid())
+  name         String
+  group        String   // Umum, Peminatan, Muatan Lokal
+  hoursPerWeek Int
+  gradeLevel   String   // X, XI, XII
+  teacherName  String?
+  grades       Grade[]
+  createdAt    DateTime @default(now())
+
+  @@index([gradeLevel])
+  @@index([group])
+}
+
+// ═══════════════════════════════════════════
+// Extracurricular (Ekskul)
+// ═══════════════════════════════════════════
+model Extracurricular {
+  id           String   @id @default(cuid())
+  name         String
+  category     String   // Olahraga, Seni, Akademik, Keagamaan, Teknologi
+  schedule     String
+  description  String   @db.Text
+  coachName    String
+  photo        String?
+  achievements String?  @db.Text
+  createdAt    DateTime @default(now())
+
+  @@index([category])
+}
+
+// ═══════════════════════════════════════════
+// Schedule (Jadwal Pelajaran)
+// ═══════════════════════════════════════════
+model Schedule {
+  id          String @id @default(cuid())
+  classId     String // X-IPA-1, XI-IPS-2, etc.
+  subjectName String
+  teacherName String
+  dayOfWeek   String // Senin, Selasa, ...
+  startTime   String // "07:00"
+  endTime     String // "08:30"
+  roomNumber  String?
+
+  @@index([classId])
+  @@index([dayOfWeek])
+}
+
+// ═══════════════════════════════════════════
+// Achievements (Prestasi)
+// ═══════════════════════════════════════════
+model Achievement {
+  id           String   @id @default(cuid())
+  title        String
+  category     String   // Akademik, Non-Akademik
+  level        String   // Kecamatan, Kota/Kabupaten, Provinsi, Nasional, Internasional
+  rank         String   // Juara 1, Juara 2, Juara 3, Juara Harapan, Finalis, Peserta
+  studentNames String[] // Array nama siswa/tim
+  year         Int
+  month        Int
+  photo        String?
+  description  String?  @db.Text
+  createdAt    DateTime @default(now())
+
+  @@index([category])
+  @@index([level])
+  @@index([year])
+}
+
+// ═══════════════════════════════════════════
+// Student Portal — Class
+// ═══════════════════════════════════════════
+model Class {
+  id                String    @id @default(cuid())
+  name              String    @unique // X-IPA-1
+  gradeLevel        String    // X, XI, XII
+  homeroomTeacherId String
+  students          Student[]
+}
+
+// ═══════════════════════════════════════════
+// Student Portal — Student
+// ═══════════════════════════════════════════
+model Student {
+  id              String       @id @default(cuid())
+  nis             String       @unique
+  nisn            String       @unique
+  name            String
+  gender          String
+  birthPlace      String       @default("")
+  birthDate       DateTime
+  religion        String       @default("Islam")
+  address         String
+  rt              String?
+  rw              String?
+  kelurahan       String?
+  kecamatan       String?
+  city            String?
+  province        String?
+  postalCode      String?
+  phone           String?
+  email           String?
+  photo           String?
+  bloodType       String?
+  nationality     String       @default("WNI")
+  // Parent data
+  fatherName      String?
+  fatherJob       String?
+  motherName      String?
+  motherJob       String?
+  guardianName    String?
+  parentPhone     String
+  parentEmail     String
+  parentIncome    String?
+  // Academic
+  classId         String
+  class           Class        @relation(fields: [classId], references: [id])
+  entryYear       Int          @default(2024)
+  previousSchool  String?
+  diplomaNo       String?
+  status          String       @default("AKTIF") // AKTIF, LULUS, PINDAH, DIKELUARKAN
+  userId          String       @unique
+  user            User         @relation(fields: [userId], references: [id])
+  grades          Grade[]
+  attendances     Attendance[]
+  bills           PaymentBill[]
+  createdAt       DateTime     @default(now())
+
+  @@index([classId])
+  @@index([status])
+}
+
+// ═══════════════════════════════════════════
+// Student Portal — Grades
+// ═══════════════════════════════════════════
+model Grade {
+  id           String  @id @default(cuid())
+  studentId    String
+  student      Student @relation(fields: [studentId], references: [id])
+  subjectId    String
+  subject      Subject @relation(fields: [subjectId], references: [id])
+  semester     Int     // 1 atau 2
+  year         String  // "2024/2025"
+  dailyScore   Float?
+  midtermScore Float?
+  finalScore   Float?
+  finalGrade   Float?
+
+  @@index([studentId])
+  @@index([subjectId])
+}
+
+// ═══════════════════════════════════════════
+// Student Portal — Attendance
+// ═══════════════════════════════════════════
+model Attendance {
+  id         String   @id @default(cuid())
+  studentId  String
+  student    Student  @relation(fields: [studentId], references: [id])
+  date       DateTime @db.Date
+  status     String   // HADIR, SAKIT, IZIN, ALPHA
+  notes      String?
+  recordedBy String   @default("admin")
+  createdAt  DateTime @default(now())
+
+  @@unique([studentId, date])
+  @@index([studentId])
+  @@index([date])
+}
+
+// ═══════════════════════════════════════════
+// Student Portal — Announcements
+// ═══════════════════════════════════════════
+model Announcement {
+  id            String    @id @default(cuid())
+  title         String
+  content       String    @db.Text
+  target        String    // all, students, parents, teachers, class
+  targetClasses String[]  // class IDs if target=class
+  isPinned      Boolean   @default(false)
+  isPublished   Boolean   @default(true)
+  sendWhatsApp  Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  expiresAt     DateTime?
+
+  @@index([isPublished])
+  @@index([target])
+}
+
+// ═══════════════════════════════════════════
+// Notifications (In-App)
+// ═══════════════════════════════════════════
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  title     String
+  message   String
+  type      String   // announcement, grade, attendance, billing
+  isRead    Boolean  @default(false)
+  link      String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([isRead])
+}
+
+// ═══════════════════════════════════════════
+// Student Portal — Payment Bills (SPP)
+// ═══════════════════════════════════════════
+model PaymentBill {
+  id         String   @id @default(cuid())
+  studentId  String
+  student    Student  @relation(fields: [studentId], references: [id])
+  month      Int
+  year       Int
+  amount     Float
+  status     String   @default("UNPAID") // PAID, UNPAID, OVERDUE
+  paidAt     DateTime?
+  receiptUrl String?
+
+  @@index([studentId])
+}

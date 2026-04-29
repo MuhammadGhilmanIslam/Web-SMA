@@ -1,0 +1,19 @@
+{
+  "Navbar": {
+    "home": "Beranda",
+    "teachers": "Guru & Staf",
+    "gallery": "Galeri",
+    "achievements": "Prestasi",
+    "news": "Berita",
+    "ppdb": "PPDB",
+    "contact": "Kontak"
+  },
+  "Hero": {
+    "title1": "Wujudkan Masa Depan",
+    "title2": "Gemilang",
+    "title3": "Bersama Kami",
+    "subtitle": "SMA Bina Bangsa berkomitmen untuk mencetak generasi berprestasi, berkarakter mulia, dan siap menghadapi tantangan global dengan fasilitas modern dan tenaga pendidik profesional.",
+    "cta_primary": "Daftar Sekarang",
+    "cta_secondary": "Pelajari Lebih Lanjut"
+  }
+}

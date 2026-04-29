@@ -1,0 +1,18 @@
+{
+  "name": "Website Sekolah",
+  "short_name": "Sekolah",
+  "description": "Portal Informasi dan Akademik Sekolah",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1B3A6B",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Portal Siswa", "url": "/portal", "icons": [{"src": "/icons/portal.png", "sizes": "96x96"}] },
+    { "name": "PPDB", "url": "/ppdb", "icons": [{"src": "/icons/ppdb.png", "sizes": "96x96"}] }
+  ]
+}
